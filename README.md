@@ -218,8 +218,9 @@ The sign-up box at the end of every article (and on the Articles page) posts to 
 **bhavishyasingla.com** Google Sheet. The code lives in `scripts/newsletter/Code.gs` (a copy of what's in
 Extensions → Apps Script). The endpoint URL is `SIGNUP_ENDPOINT` in `scripts/build-pages.js`.
 
-- **Sign-up:** adds a row to `Sheet1`, sends the subscriber a personal thank-you, and emails Bhavishya a notification.
-  Duplicates are ignored and bots are filtered (honeypot field + rate limit).
+- **Sign-up:** adds a row to `Sheet1` with Status `Waiting` and sends one "confirm your email" message. Only after the
+  person presses Confirm does Status become `Subscribed`, and they get the thank-you and Bhavishya a notification.
+  Requests that don't come from an article page or `/contact` are refused, plus a honeypot field and rate limits.
 - **Unsubscribe:** people reply to any email; set their **Status** cell to `Unsubscribed`.
 - **After editing `Code.gs`:** paste it into Apps Script, then Deploy → Manage deployments → edit → *New version*
   (keeps the same URL).

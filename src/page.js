@@ -261,12 +261,12 @@ function initSignup() {
         const data = await res.json().catch(() => ({ ok: res.ok }));
         if (data.ok) {
           form.reset();
-          label.textContent = 'SUBSCRIBED';
+          label.textContent = data.status === 'already_subscribed' ? 'SUBSCRIBED' : 'CHECK YOUR EMAIL';
           setState(
             'done',
             data.status === 'already_subscribed'
               ? "You're already on the list. Thank you!"
-              : 'Done! Check your inbox for a thank-you note from me.'
+              : 'Almost done! Open the email I just sent you and tap Confirm.'
           );
           window.gtag?.('event', 'sign_up', { method: 'newsletter', page: window.location.pathname });
           return;
