@@ -5,10 +5,11 @@
  * Deployed as a Web App: Execute as "Me", access "Anyone".
  *
  * When someone subscribes from the website it:
- *   1. validates the address and ignores bots (honeypot + rate limit)
- *   2. adds a row to the sheet (or does nothing if they're already on the list)
- *   3. emails the subscriber a personal thank-you from Bhavishya
- *   4. emails Bhavishya a "new subscriber" notification
+ *   1. refuses anything that did not come from the form on a real page, plus honeypot and rate limits
+ *   2. adds a row with Status "Waiting" and sends one short "confirm your email" message
+ *   3. only when they press Confirm: Status becomes "Subscribed", they get the thank-you,
+ *      and Bhavishya gets the "new subscriber" notification
+ * Only write to people whose Status is "Subscribed".
  *
  * When someone sends the contact form (/contact) it:
  *   1. validates the message and ignores bots (same honeypot, its own rate limit)
@@ -30,7 +31,11 @@ const CONFIG = {
   LINKEDIN_URL: 'https://www.linkedin.com/in/bhavishyasingla1/',
   X_URL: 'https://x.com/Bhavishyas_1',
   YOUTUBE_URL: 'https://www.youtube.com/@bhavishyasingla1',
-  MAX_SIGNUPS_PER_MINUTE: 20,
+  // This web app's own address (Deploy → Manage deployments), used in the confirm link
+  EXEC_URL: 'https://script.google.com/macros/s/AKfycbwGv1Vq2Wi0bUmpwCdOrQcVWdPYd2tRq0pKvw7HiwLeBc44mbHoGf1x_ARYcBNIpk-4/exec',
+  MAX_SIGNUPS_PER_MINUTE: 5,
+  MAX_WAITING_PER_DAY: 30, // Gmail lets a script email 100 people a day; this keeps room for contact messages
+  CONFIRM_DAYS: 7,
   MESSAGES_SHEET_NAME: 'Messages',
   MAX_MESSAGES_PER_MINUTE: 10,
   CONTACT_TOPICS: ['Work together', 'Something I built', 'Writing or videos', 'Just saying hi']
@@ -45,8 +50,13 @@ function doPost(e) {
   try {
     const data = parseBody_(e);
 
+    if (data.type === 'confirm') return confirmSubscriber_(data.token);
+
     // Bots fill every field; people never see this one
     if (data.company) return json_({ ok: true, status: data.type === 'contact' ? 'sent' : 'subscribed' });
+
+    // The site's form always says which page it is on. The December 2026 bots never did.
+    if (!isRealPage_(data.source, data.type)) return json_({ ok: false, error: 'use_the_form_on_the_site' });
 
     if (data.type === 'contact') return handleContact_(data);
 
@@ -59,25 +69,31 @@ function doPost(e) {
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
-    let isNew;
     try {
-      isNew = addSubscriber_(email, source);
+      const result = addWaiting_(email, source);
+      if (result.token) {
+        try {
+          sendConfirm_(email, result.token);
+        } catch (err) {
+          getSheet_().getRange(result.row, 5).setValue(''); // not sent, so let them try again
+          throw err;
+        }
+      }
+      if (result.status === 'rate_limited') return json_({ ok: false, error: 'rate_limited' });
+      return json_({ ok: true, status: result.status });
     } finally {
       lock.releaseLock();
     }
-
-    if (!isNew) return json_({ ok: true, status: 'already_subscribed' });
-
-    sendThankYou_(email);
-    notifyOwner_(email, source);
-    return json_({ ok: true, status: 'subscribed' });
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: 'server_error' });
   }
 }
 
-function doGet() {
+function doGet(e) {
+  const token = e && e.parameter && e.parameter.confirm;
+  // The link only opens a page with a button: mail scanners open links by themselves, but don't press buttons
+  if (token) return confirmPage_(String(token));
   return json_({ ok: true, service: 'bhavishyasingla.com newsletter', contact: true });
 }
 
@@ -184,26 +200,77 @@ function getSheet_() {
   return sheet;
 }
 
-/** Returns true if the email was added, false if it was already on the list. */
-function addSubscriber_(email, source) {
+/**
+ * Finds or adds the address. Returns { status, token?, row? }; a token means "send the confirm email".
+ * Notes holds "confirm <token> <time sent>" until the person confirms.
+ */
+function addWaiting_(email, source) {
   const sheet = getSheet_();
   const last = sheet.getLastRow();
-  if (last > 1) {
-    const rows = sheet.getRange(2, 2, last - 1, 3).getValues(); // Email, Source, Status
-    for (let i = 0; i < rows.length; i++) {
-      if (String(rows[i][0]).trim().toLowerCase() === email) {
-        // Someone who unsubscribed and signs up again is re-activated
-        if (String(rows[i][2]).toLowerCase() === 'unsubscribed') {
-          sheet.getRange(i + 2, 4).setValue('Subscribed');
-          sheet.getRange(i + 2, 5).setValue('Re-subscribed ' + new Date().toISOString().slice(0, 10));
-          return true;
-        }
-        return false;
-      }
+  const rows = last > 1 ? sheet.getRange(2, 2, last - 1, 4).getValues() : []; // Email, Source, Status, Notes
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  let row = 0;
+  let sentToday = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const pending = readPending_(rows[i][3]);
+    const recent = pending && pending.sentAt > dayAgo;
+    if (recent) sentToday++;
+    if (!row && String(rows[i][0]).trim().toLowerCase() === email) {
+      if (String(rows[i][2]).toLowerCase() === 'subscribed') return { status: 'already_subscribed' };
+      if (recent) return { status: 'confirm_sent' }; // never more than one confirm email a day
+      row = i + 2;
     }
   }
-  sheet.appendRow([new Date(), email, source, 'Subscribed', '']);
-  return true;
+  if (sentToday >= CONFIG.MAX_WAITING_PER_DAY) return { status: 'rate_limited' };
+
+  const token = Utilities.getUuid();
+  const note = 'confirm ' + token + ' ' + Date.now();
+  if (row) {
+    sheet.getRange(row, 5).setValue(note); // Status stays as it was (for example "Unsubscribed") until they confirm
+  } else {
+    sheet.appendRow([new Date(), email, source, 'Waiting', note]);
+    row = sheet.getLastRow();
+  }
+  return { status: 'confirm_sent', token: token, row: row };
+}
+
+function readPending_(note) {
+  const m = /^confirm ([0-9a-f-]{36}) (\d+)$/.exec(String(note || ''));
+  return m && { token: m[1], sentAt: Number(m[2]) };
+}
+
+function confirmSubscriber_(token) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let person = null;
+  try {
+    const sheet = getSheet_();
+    const last = sheet.getLastRow();
+    const rows = last > 1 ? sheet.getRange(2, 2, last - 1, 4).getValues() : [];
+    const oldest = Date.now() - CONFIG.CONFIRM_DAYS * 24 * 60 * 60 * 1000;
+    for (let i = 0; i < rows.length; i++) {
+      const pending = readPending_(rows[i][3]);
+      if (pending && pending.token === String(token) && pending.sentAt > oldest) {
+        sheet.getRange(i + 2, 4).setValue('Subscribed');
+        sheet.getRange(i + 2, 5).setValue('Confirmed ' + new Date().toISOString().slice(0, 10));
+        person = { email: String(rows[i][0]), source: String(rows[i][1]) };
+        break;
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  if (!person) return page_('This link has expired', 'It was already used, or it is more than ' + CONFIG.CONFIRM_DAYS + ' days old. If you are not on the list yet, please sign up again on the site.');
+
+  // They are on the list now, so a failed email must not look like a failed sign-up
+  try {
+    sendThankYou_(person.email);
+    notifyOwner_(person.email, person.source);
+  } catch (err) {
+    console.error(err);
+  }
+  return page_('You\u2019re in. Thank you!', 'I will only write when there is something worth your time.');
 }
 
 function subscriberCount_() {
@@ -213,10 +280,29 @@ function subscriberCount_() {
   return sheet
     .getRange(2, 4, last - 1, 1)
     .getValues()
-    .filter((r) => String(r[0]).toLowerCase() !== 'unsubscribed').length;
+    .filter((r) => String(r[0]).toLowerCase() === 'subscribed').length;
 }
 
 /* ───────────────────────── emails ───────────────────────── */
+
+function sendConfirm_(email, token) {
+  const link = CONFIG.EXEC_URL + '?confirm=' + token;
+  const inner =
+    '<tr><td style="padding:36px;">' +
+    '<h1 style="margin:0 0 20px;font:800 28px/1.15 ' + FONT + ';color:' + INK + ';">One tap to confirm</h1>' +
+    '<p style="margin:0 0 24px;font:400 16px/1.7 ' + FONT + ';color:#27272a;">Someone entered this address on bhavishyasingla.com. If it was you, please confirm and you are on the list.</p>' +
+    '<a href="' + link + '" style="display:inline-block;padding:13px 18px;background:' + INK + ';color:#fff;font:600 14px/1 ' + FONT + ';text-decoration:none;">Confirm my email</a>' +
+    '<p style="margin:24px 0 0;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">Not you? Ignore this email. You are not on the list.</p>' +
+    '</td></tr>';
+  MailApp.sendEmail({
+    to: email,
+    subject: 'Please confirm your email',
+    body: 'Someone entered this address on bhavishyasingla.com.\n\nIf it was you, confirm here:\n' + link + '\n\nNot you? Ignore this email. You are not on the list.\n\nBhavishya Singla',
+    htmlBody: shell_(inner, 'If it was you, tap to confirm. If not, ignore this email.'),
+    name: CONFIG.OWNER_NAME,
+    replyTo: CONFIG.OWNER_EMAIL
+  });
+}
 
 function sendThankYou_(email) {
   const subject = 'Thank you for subscribing, from Bhavishya';
@@ -357,7 +443,7 @@ function ownerHtml_(email, source, when, total, sheetUrl) {
     '<tr><td style="padding:32px 36px 8px;">' +
     '<div style="display:inline-block;padding:3px 7px;margin-bottom:16px;background:' + NEON + ';font:700 10px/1.4 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:#fff;">New subscriber</div>' +
     '<h1 style="margin:0 0 8px;font:800 26px/1.15 ' + FONT + ';letter-spacing:-0.02em;color:' + INK + ';word-break:break-all;">' + escape_(email) + '</h1>' +
-    '<p style="margin:0 0 20px;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">just joined your list. A thank-you email has been sent to them.</p>' +
+    '<p style="margin:0 0 20px;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">confirmed their email and joined your list.</p>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
     row('Signed up from', escape_(source)) +
     row('When', escape_(when)) +
@@ -369,7 +455,36 @@ function ownerHtml_(email, source, when, total, sheetUrl) {
   return shell_(inner, email + ' subscribed from ' + source);
 }
 
+/* ───────────────────────── confirm page ───────────────────────── */
+
+function confirmPage_(token) {
+  return page_(
+    'Confirm your email',
+    'Press the button to join the list.',
+    '<form method="post" target="_top" action="' + CONFIG.EXEC_URL + '">' +
+      '<input type="hidden" name="type" value="confirm"><input type="hidden" name="token" value="' + escape_(token) + '">' +
+      '<button style="padding:14px 20px;border:0;background:' + INK + ';color:#fff;font:600 16px/1 ' + FONT + ';cursor:pointer;">Yes, add me</button></form>'
+  );
+}
+
+function page_(title, text, extra) {
+  return HtmlService.createHtmlOutput(
+    '<div style="max-width:440px;margin:12vh auto;padding:0 20px;font:400 17px/1.6 ' + FONT + ';color:' + INK + ';">' +
+      '<h1 style="font:800 30px/1.15 ' + FONT + ';">' + escape_(title) + '</h1><p>' + escape_(text) + '</p>' + (extra || '') +
+      '<p><a target="_top" style="color:' + INK + ';" href="' + CONFIG.SITE_URL + '/articles/">Back to bhavishyasingla.com</a></p></div>'
+  )
+    .setTitle(title)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
 /* ───────────────────────── helpers ───────────────────────── */
+
+/** The sign-up box is on /articles/ and every article; the contact form is on /contact. */
+function isRealPage_(source, type) {
+  const page = type === 'contact' ? /^\/contact(\.html|\/)?$/ : /^\/articles(\/[a-z0-9-]*(\.html|\/)?)?$/;
+  const s = String(source || '');
+  return s.indexOf(CONFIG.SITE_URL + '/') === 0 && page.test(s.slice(CONFIG.SITE_URL.length));
+}
 
 function parseBody_(e) {
   if (!e) return {};
@@ -424,6 +539,7 @@ function json_(obj) {
 
 /** Run once from the editor to grant permissions and preview the emails in your own inbox. */
 function sendTestEmails() {
+  sendConfirm_(CONFIG.OWNER_EMAIL, 'preview-only');
   sendThankYou_(CONFIG.OWNER_EMAIL);
   notifyOwner_('test-subscriber@example.com', CONFIG.SITE_URL + '/articles/ (test)');
 }
