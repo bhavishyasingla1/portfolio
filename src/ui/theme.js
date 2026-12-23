@@ -6,7 +6,7 @@
  */
 
 const STORAGE_KEY = 'theme';
-const THEME_COLORS = { light: '#f2f2f4', dark: '#0c0c0e' };
+const THEME_COLORS = { light: '#fff9f1', dark: '#20142e' };
 
 function currentTheme() {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';

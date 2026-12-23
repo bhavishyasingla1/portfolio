@@ -87,19 +87,19 @@
 
   var CSS =
     '.cn{position:fixed;z-index:2147483000;left:50%;bottom:20px;transform:translate(-50%,16px);width:min(560px,calc(100vw - 32px));' +
-    'display:flex;align-items:center;gap:16px;padding:14px 14px 14px 18px;background:var(--color-bg,#f2f2f4);color:var(--color-text-primary,#0c0c0e);' +
-    'border:1px solid var(--color-text-primary,#0c0c0e);box-shadow:6px 6px 0 var(--color-accent,#1f3dff);opacity:0;' +
+    'display:flex;align-items:center;gap:16px;padding:14px 14px 14px 18px;background:var(--color-bg,#fff9f1);color:var(--color-text-primary,#20142e);' +
+    'border:1px solid var(--line-2,rgba(32,20,46,.13));border-radius:22px;box-shadow:0 14px 40px var(--shadow-color,rgba(32,20,46,.16));opacity:0;' +
     'transition:opacity .28s ease,transform .36s cubic-bezier(.16,1,.3,1);font:400 13px/1.5 Inter,system-ui,sans-serif}' +
     '.cn.is-in{opacity:1;transform:translate(-50%,0)}' +
     // never sit on top of a 3D world opened from the home page; it returns when the world is closed
     'body:has(.experience-stage.is-active) .cn{visibility:hidden}' +
     '.cn p{margin:0;flex:1;min-width:0}.cn a{color:inherit;text-decoration:underline;text-underline-offset:3px}' +
     '.cn-btns{display:flex;gap:8px;flex:none}' +
-    '.cn button{appearance:none;cursor:pointer;height:36px;padding:0 14px;border:1px solid var(--color-text-primary,#0c0c0e);background:transparent;color:inherit;' +
-    'font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;border-radius:0;transition:background-color .2s ease,color .2s ease,border-color .2s ease}' +
-    '.cn button.cn-yes{background:var(--color-text-primary,#0c0c0e);color:var(--color-bg,#f2f2f4)}' +
-    '.cn button:hover{background:var(--color-accent,#1f3dff);border-color:var(--color-accent,#1f3dff);color:#fff}' +
-    '.cn button:focus-visible{outline:2px solid var(--color-accent,#1f3dff);outline-offset:3px}' +
+    '.cn button{appearance:none;cursor:pointer;height:40px;padding:0 18px;border:1px solid var(--line-3,rgba(32,20,46,.2));background:transparent;color:inherit;' +
+    'font:600 13.5px/1 Inter,system-ui,sans-serif;border-radius:999px;transition:background-color .2s ease,color .2s ease,border-color .2s ease}' +
+    '.cn button.cn-yes{background:var(--btn-bg,#20142e);border-color:var(--btn-bg,#20142e);color:var(--btn-ink,#cbf990)}' +
+    '.cn button:hover{background:var(--color-text-primary,#20142e);border-color:var(--color-text-primary,#20142e);color:var(--color-bg,#fff9f1)}' +
+    '.cn button:focus-visible{outline:2px solid var(--color-accent-ink,#b81d62);outline-offset:3px}' +
     '@media (max-width:560px){.cn{flex-direction:column;align-items:stretch;gap:12px;bottom:12px;padding:16px}.cn-btns button{flex:1}}' +
     '@media (prefers-reduced-motion:reduce){.cn{transition:none}}';
 

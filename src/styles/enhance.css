@@ -2,8 +2,7 @@
  * Shared pieces added on top of project-page.css:
  * site navigation and footer, screenshot frames and lightbox, case-study sections,
  * article extras (progress, byline, author, related), 3D Worlds, Contact.
- * Everything sits on the same 64px grid: the content column is 17 cells (1088px),
- * so 5 + 1 + 11, 8 + 1 + 8 and 5 + 1 + 5 + 1 + 5 all land on grid lines.
+ * Columns are multiples of 64px inside a 1088px content column. The page behind them is plain.
  */
 
 /* Pages cross-fade into each other instead of flashing (browsers without support just navigate) */
@@ -2479,9 +2478,6 @@ html {
   padding: 32px;
   border: 1px solid var(--line-2);
   background-color: var(--wash);
-  background-image: linear-gradient(to right, var(--line-1) 1px, transparent 1px), linear-gradient(to bottom, var(--line-1) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
 }
 
 .yt.is-vertical .yt-play,
@@ -2866,8 +2862,6 @@ html {
     overscroll-behavior: contain;
     border: 0;
     background-color: var(--color-bg);
-    background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-    background-size: 48px 48px;
     visibility: hidden;
     opacity: 0;
     transition: opacity 220ms ease, visibility 0s linear 220ms;

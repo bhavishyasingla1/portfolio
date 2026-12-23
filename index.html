@@ -50,14 +50,14 @@
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="alternate" type="application/rss+xml" title="Bhavishya Singla — Articles" href="/feed.xml" />
-  <meta name="theme-color" content="#f2f2f4" />
+  <meta name="theme-color" content="#fff9f1" />
 
   <!-- 8. Typography Fonts & Critical Resource Preloads -->
   <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" as="image" href="/hero-poster-alpha.webp?v=3" type="image/webp" fetchpriority="high" media="(min-width: 769px)" />
   <link rel="preload" as="image" href="/hero-poster-alpha-mobile.webp?v=3" type="image/webp" fetchpriority="high" media="(max-width: 768px)" />
-  <link rel="stylesheet" href="/src/styles/index.css" />
+  <link rel="stylesheet" href="/src/styles/home.css" />
 
   <!-- Critical Anti-FOUC Styles (Guarantees no raw text or offscreen UI flashes) -->
   <style>
@@ -81,10 +81,10 @@
       display: flex;
     }
     body {
-      background-color: #f2f2f4;
+      background-color: #fff9f1;
     }
     :root[data-theme="dark"] body {
-      background-color: #0c0c0e;
+      background-color: #20142e;
     }
   </style>
 
@@ -282,13 +282,10 @@
   </script>
 </head>
 <body>
-  <!-- Ambient Viewport Grid -->
-  <div class="grid-background" id="grid-background" aria-hidden="true"></div>
-
   <div class="site-container">
     <!-- Top Bar Navigation -->
     <header class="site-header" role="banner">
-      <a href="/" class="brand" id="brand-link" aria-label="Bhavishya Singla Home">BHAVISHYA SINGLA</a>
+      <a href="/" class="brand" id="brand-link" aria-label="Bhavishya Singla Home">Bhavishya Singla</a>
       <div class="header-actions">
         <a href="/articles/" class="header-link header-articles">Articles</a>
         <a href="/about" class="header-link header-about">About</a>
@@ -348,14 +345,14 @@
               <span class="headline-line">FIGURING</span>
               <span class="headline-line">THINGS OUT.</span>
             </h1>
-            <p class="hero-subtitle">AI &middot; TECHNOLOGY &middot; CREATIVITY</p>
+            <p class="hero-subtitle">AI &middot; Technology &middot; Creativity</p>
             <div class="cta-wrapper">
               <a href="#projects" class="btn-explore btn-projects" id="btn-projects" role="button" aria-label="Explore projects Bhavishya has built">
-                <span class="btn-text">EXPLORE PROJECTS</span>
+                <span class="btn-text">Explore projects</span>
                 <span class="btn-arrow" aria-hidden="true">&rarr;</span>
               </a>
               <a href="#explore" class="btn-explore" id="btn-explore" role="button" aria-label="3D Worlds: explore three interactive 3D experiences">
-                <span class="btn-text">3D WORLDS</span>
+                <span class="btn-text">3D worlds</span>
                 <span class="btn-arrow" aria-hidden="true">&rarr;</span>
               </a>
             </div>
@@ -396,7 +393,7 @@
         <div class="selector-content">
           <div class="selector-header">
             <button type="button" class="btn-back" id="btn-selector-back" aria-label="Return to home headline">
-              &larr; BACK
+              &larr; Back
             </button>
           </div>
 
@@ -408,7 +405,7 @@
                   <span class="exp-num">01</span>
                   <span class="exp-dash">&mdash;</span>
                   <span class="exp-title">MY ROOM</span>
-                  <span class="exp-tag">ISOMETRIC 3D SPACE</span>
+                  <span class="exp-tag">Isometric 3D space</span>
                   <span class="exp-arrow" aria-hidden="true">&rarr;</span>
                 </a>
               </li>
@@ -417,7 +414,7 @@
                   <span class="exp-num">02</span>
                   <span class="exp-dash">&mdash;</span>
                   <span class="exp-title">INFINITE WORLD</span>
-                  <span class="exp-tag">PROCEDURAL TERRAIN</span>
+                  <span class="exp-tag">Procedural terrain</span>
                   <span class="exp-arrow" aria-hidden="true">&rarr;</span>
                 </a>
               </li>
@@ -426,7 +423,7 @@
                   <span class="exp-num">03</span>
                   <span class="exp-dash">&mdash;</span>
                   <span class="exp-title">PLAYGROUND</span>
-                  <span class="exp-tag">PHYSICS PLAYGROUND</span>
+                  <span class="exp-tag">Physics playground</span>
                   <span class="exp-arrow" aria-hidden="true">&rarr;</span>
                 </a>
               </li>
@@ -434,7 +431,7 @@
           </nav>
 
           <footer class="selector-footer">
-            <p>BUILT ON BRUNO SIMON&rsquo;S OPEN-SOURCE WORK &middot; <a href="/worlds/" class="selector-about">ABOUT THE WORLDS &rarr;</a></p>
+            <p>Built on Bruno Simon&rsquo;s open-source work &middot; <a href="/worlds/" class="selector-about">About the worlds &rarr;</a></p>
           </footer>
         </div>
       </section>
@@ -446,7 +443,7 @@
         <div class="selector-content pj">
           <div class="selector-header pj-header">
             <button type="button" class="btn-back" id="btn-projects-back" aria-label="Return to home headline">
-              &larr; BACK
+              &larr; Back
             </button>
           </div>
 
@@ -458,7 +455,7 @@
                   <span class="pj-num">01</span>
                   <span class="pj-logo"><img src="/projects/ringping.webp" width="120" height="120" alt="" /></span>
                   <span class="pj-name">RING PING</span>
-                  <span class="pj-tag">ANDROID APP</span>
+                  <span class="pj-tag">Android app</span>
                 </a>
               </li>
               <li class="pj-cell">
@@ -466,7 +463,7 @@
                   <span class="pj-num">02</span>
                   <span class="pj-logo"><img src="/projects/rankkiwi.webp" width="120" height="120" alt="" /></span>
                   <span class="pj-name">RANK KIWI</span>
-                  <span class="pj-tag">CHROME EXTENSION</span>
+                  <span class="pj-tag">Chrome extension</span>
                 </a>
               </li>
               <li class="pj-cell">
@@ -474,7 +471,7 @@
                   <span class="pj-num">03</span>
                   <span class="pj-logo"><img src="/projects/linkedinrank.webp" width="120" height="120" alt="" /></span>
                   <span class="pj-name">LINKEDINRANK</span>
-                  <span class="pj-tag">WEB APP</span>
+                  <span class="pj-tag">Web app</span>
                 </a>
               </li>
               <li class="pj-cell">
@@ -482,7 +479,7 @@
                   <span class="pj-num">04</span>
                   <span class="pj-logo"><img src="/projects/aithisweek.webp" width="120" height="120" alt="" /></span>
                   <span class="pj-name">AI THIS WEEK</span>
-                  <span class="pj-tag">NEWSLETTER</span>
+                  <span class="pj-tag">Newsletter</span>
                 </a>
               </li>
               </ul>
@@ -498,13 +495,13 @@
     <div class="experience-stage" id="experience-stage" aria-hidden="true">
       <header class="stage-controls">
         <button type="button" class="btn-exit-stage" id="btn-exit-stage" aria-label="Return to Home">
-          &larr; HOME
+          &larr; Home
         </button>
       </header>
 
       <div class="stage-loading" id="stage-loading">
         <div class="loading-spinner" aria-hidden="true"></div>
-        <div class="loading-label">INITIALIZING 3D ENVIRONMENT...</div>
+        <div class="loading-label">Loading the 3D world&hellip;</div>
       </div>
 
       <div class="iframe-container" id="iframe-container">

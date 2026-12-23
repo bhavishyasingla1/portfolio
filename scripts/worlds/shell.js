@@ -44,11 +44,13 @@ const blockRe = (name) => new RegExp(`\\s*<!-- ${name}:start -->[\\s\\S]*?<!-- $
 // Google Analytics only (no session recording inside a 3D scene); public/consent.js handles the visitor's choice
 const ANALYTICS = `<script src="/consent.js" data-ga-only defer></script>`;
 
+// Same colours as the site (src/styles/variables.css)
 const SHELL_CSS = `<style>
   /* The page's title and description, for search engines and screen readers. Nothing is drawn over the
      world: a full-screen title card used to flash here for a moment and could not be read in time. */
   .ws{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-  .exit-control:hover{background-color:#2f55ff!important;border-color:#2f55ff!important;color:#fff!important;box-shadow:0 0 20px rgba(64,104,255,.6)!important}
+  .exit-control{background-color:#fff9f1!important;border-color:#20142e!important;color:#20142e!important;border-radius:999px!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+  .exit-control:hover{background-color:#cbf990!important;border-color:#cbf990!important;color:#20142e!important;box-shadow:none!important}
 </style>`;
 
 function shellHtml(w) {

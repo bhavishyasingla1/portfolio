@@ -8,29 +8,6 @@
 @import './typography.css';
 @import './components.css';
 
-/* Ambient Viewport Grid */
-.grid-background {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 1;
-  background-size: var(--grid-size, 48px) var(--grid-size, 48px);
-  background-position: var(--grid-offset-x, 0px) var(--grid-offset-y, 0px);
-  background-image: 
-    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-  transition: opacity var(--transition-smooth), transform var(--transition-smooth);
-}
-
-body.mode-selector .grid-background {
-  background-image: 
-    linear-gradient(to right, var(--grid-color-active) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-color-active) 1px, transparent 1px);
-  transform: scale(1.02);
-}
-
 /* Site Framing */
 .site-container {
   position: relative;
@@ -619,11 +596,6 @@ body:has(.experience-stage.is-active) .articles-edge {
   filter: none !important;
 }
 
-:root[data-theme="dark"] .experience-link:hover .exp-tag,
-:root[data-theme="dark"] .articles-edge-kicker {
-  color: #000;
-}
-
 /* ═══════════════════════════════════════════════
    Premium CTA: ink fill sweeps in from the left
    ═══════════════════════════════════════════════ */
@@ -658,8 +630,7 @@ body:has(.experience-stage.is-active) .articles-edge {
 }
 
 /* ═══════════════════════════════════════════════
-   Motion. Only transforms that never feed alignGrid()'s
-   measurements (video, button and social rects stay put).
+   Motion: one entrance on load.
    ═══════════════════════════════════════════════ */
 @keyframes hero-line {
   from { opacity: 0; transform: translateY(0.4em); clip-path: inset(0 0 100% 0); }

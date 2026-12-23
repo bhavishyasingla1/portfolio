@@ -129,7 +129,7 @@ export const PROJECTS = [
     headline: ['AI THIS', 'WEEK.'],
     domain: 'LinkedIn newsletter',
     url: 'https://www.linkedin.com/newsletters/ai-this-week-7353859555715436544/',
-    cta: 'SUBSCRIBE ON LINKEDIN',
+    cta: 'Subscribe on LinkedIn',
     tag: 'Newsletter · AI & Careers',
     tagline: 'Thrive in the AI era.',
     summary:

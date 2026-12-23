@@ -3,7 +3,7 @@
  * Bootstraps configuration, SEO Schema.org structured data, and PortalController.
  */
 
-import './styles/index.css';
+import './styles/home.css';
 import { PortalController } from './controllers/portal.js';
 import { getStructuredData } from './config/schema.js';
 import { initTheme } from './ui/theme.js';

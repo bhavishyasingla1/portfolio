@@ -19,7 +19,7 @@ import { Marked, Renderer } from 'marked';
 import sharp from 'sharp';
 import { PROJECTS } from '../src/config/projects.js';
 import { CASE_STUDIES, WORLDS, CONTACT_EMAIL } from '../src/config/case-studies.js';
-import { renderProjectOg, renderArticleOg, renderListOg } from './og/render.js';
+import { renderProjectOg, renderArticleOg, renderListOg, renderHomeOg } from './og/render.js';
 
 // Google Apps Script web app that stores sign-ups in the Sheet and sends the emails (scripts/newsletter/Code.gs)
 const SIGNUP_ENDPOINT =
@@ -63,11 +63,11 @@ const slugify = (s) =>
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-');
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
-  return `${String(d).padStart(2, '0')} ${MONTHS[m - 1]} ${y}`;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
 };
 const fmtDateLong = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -166,12 +166,11 @@ ${extra}
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="alternate" type="application/rss+xml" title="Bhavishya Singla — Articles" href="/feed.xml" />
-  <meta name="theme-color" content="#f2f2f4" />
+  <meta name="theme-color" content="#fff9f1" />
 
   <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/src/styles/project-page.css" />
-  <link rel="stylesheet" href="/src/styles/enhance.css" />
+  <link rel="stylesheet" href="/src/styles/pages.css" />
   <script type="module" src="/src/page.js"></script>
   ${ANALYTICS}
   ${SPECULATION}
@@ -196,11 +195,11 @@ function header(active) {
   // On phones the links live in a full-screen menu (see "Phone menu" in enhance.css and initNav in page.js).
   // Without JavaScript the Menu button is hidden and the links simply wrap under the name.
   return `    <header class="pp-header">
-      <a href="/" class="brand" aria-label="Bhavishya Singla, home">BHAVISHYA SINGLA</a>
+      <a href="/" class="brand" aria-label="Bhavishya Singla, home">Bhavishya Singla</a>
       <div class="header-actions">
         <nav class="site-nav" id="site-nav" aria-label="Main">
           <div class="site-nav-top">
-            <a href="/" class="brand" aria-label="Bhavishya Singla, home">BHAVISHYA SINGLA</a>
+            <a href="/" class="brand" aria-label="Bhavishya Singla, home">Bhavishya Singla</a>
             <button type="button" class="nav-btn nav-close" data-nav-close><span>Close</span><span class="nav-x" aria-hidden="true"></span></button>
           </div>
           ${links}
@@ -254,7 +253,7 @@ ${ARTICLE_TOPICS.map((t) => `            <li><a href="/articles/?topic=${encodeU
         </nav>
       </div>
       <div class="sf-bottom">
-        <a href="/" class="brand">BHAVISHYA SINGLA</a>
+        <a href="/" class="brand">Bhavishya Singla</a>
         <ul class="social-list">
 ${SOCIALS.map(([label, url]) => `          <li><a class="social-link" href="${url}" target="_blank" rel="noopener noreferrer me">${label}</a></li>`).join('\n')}
         </ul>
@@ -269,7 +268,6 @@ const document_ = ({ bodyClass, headHtml, content }) => `<!DOCTYPE html>
 ${headHtml}
 </head>
 <body class="project-page ${bodyClass}">
-  <div class="grid-background" aria-hidden="true"></div>
   <a class="skip-link" href="#content">Skip to content</a>
 
   <div class="pp-container">
@@ -308,7 +306,7 @@ function signupForm(id, source) {
             <label class="sr-only" for="${id}-email">Email address</label>
             <input id="${id}-email" class="signup-input" type="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" />
             <input class="signup-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <button class="btn-explore signup-btn" type="submit"><span class="btn-text">SUBSCRIBE</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <button class="btn-explore signup-btn" type="submit"><span class="btn-text">Subscribe</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
           </div>
           <p class="signup-status" role="status" aria-live="polite"></p>
         </form>
@@ -404,7 +402,7 @@ function projectPage(p, i, og, articles) {
   const title = `${p.name} — ${p.tagline.replace(/\.$/, '')} | Bhavishya Singla`;
   const canonical = `${SITE}/${p.slug}`;
   const total = String(PROJECTS.length).padStart(2, '0');
-  const visitLabel = p.cta || `VISIT ${p.domain.toUpperCase()}`;
+  const visitLabel = p.cta || `Visit ${p.domain}`;
 
   const jsonld = {
     '@context': 'https://schema.org',
@@ -552,7 +550,7 @@ ${cs.decisions.map(([t, d]) => `            <div class="cs-decision" data-reveal
               <span class="btn-text">${esc(visitLabel)}</span>
               <span class="btn-arrow" aria-hidden="true">&nearr;</span>
             </a>
-            <a href="/#projects" class="pp-back">&larr; ALL PROJECTS</a>
+            <a href="/#projects" class="pp-back">&larr; All projects</a>
           </div>
         </div>
         <figure class="pp-logo-tile${p.logoCover ? ' is-cover' : ''}" data-enter="3">
@@ -582,7 +580,7 @@ ${gallery}${editions}${decisions}${related}
       <section class="cs-cta" aria-label="Try ${esc(p.name)}" data-reveal>
         <p class="cs-cta-line">${esc(p.tagline)}</p>
         <a href="${p.proof?.url || p.url}" class="btn-explore pp-visit" target="_blank" rel="noopener">
-          <span class="btn-text">${esc((p.proof?.cta || visitLabel).toUpperCase())}</span>
+          <span class="btn-text">${esc(p.proof?.cta || visitLabel)}</span>
           <span class="btn-arrow" aria-hidden="true">&nearr;</span>
         </a>
       </section>
@@ -918,7 +916,7 @@ ${header('articles')}
           <aside class="ar-rail">
 ${toc}
             <p class="ar-topic"><span class="pp-label">Topic</span><a href="/articles/?topic=${encodeURIComponent(a.topic)}">${esc(a.topic)} <span aria-hidden="true">&rarr;</span></a></p>
-            <a class="pp-back" href="/articles/">&larr; ALL ARTICLES</a>
+            <a class="pp-back" href="/articles/">&larr; All articles</a>
           </aside>
           <div class="prose" data-enter="5">
 ${a.image && !a.videos.length ? `<figure class="ar-cover"><img src="${a.image}" alt="${esc(a.imageAlt || a.title)}" width="1600" height="840" fetchpriority="high" />${a.imageAlt ? `<figcaption>${esc(a.imageAlt)}</figcaption>` : ''}</figure>
@@ -991,7 +989,7 @@ function articlesIndex(all, og) {
                 <span class="al-title">${esc(a.title)}</span>
                 <span class="al-desc">${esc(a.description)}</span>
               </span>
-              <span class="al-meta"><span>${a.minutes} MIN READ</span>${a.videos.length ? '<span>+ VIDEO</span>' : ''}</span>
+              <span class="al-meta"><span>${a.minutes} min read</span>${a.videos.length ? '<span>+ video</span>' : ''}</span>
               <span class="exp-arrow" aria-hidden="true">&rarr;</span>
             </a>
           </li>`
@@ -1086,7 +1084,7 @@ function worldsPage(og) {
     (w, i) => `        <article class="world${i % 2 ? ' is-flipped' : ''}" aria-labelledby="world-${w.id}" data-reveal>
           <a class="world-shot" href="${w.path}" aria-label="Open ${esc(w.full)}">
             <img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="840" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
-            <span class="world-enter" aria-hidden="true"><span>ENTER</span><span>&rarr;</span></span>
+            <span class="world-enter" aria-hidden="true"><span>Enter</span><span>&rarr;</span></span>
           </a>
           <div class="world-text">
             <p class="pp-eyebrow"><span>${w.num}</span> &mdash; ${esc(w.kind)}</p>
@@ -1099,7 +1097,7 @@ function worldsPage(og) {
               <div><dt>Original</dt><dd><a href="${w.original.url}" target="_blank" rel="noopener">${esc(w.original.name)}</a> by Bruno Simon${w.original.license ? ` (${esc(w.original.license)} licence)` : ''}</dd></div>
             </dl>
             <a href="${w.path}" class="btn-explore pp-visit world-btn">
-              <span class="btn-text">ENTER ${esc(w.name.toUpperCase())}</span>
+              <span class="btn-text">Enter ${esc(w.name)}</span>
               <span class="btn-arrow" aria-hidden="true">&rarr;</span>
             </a>
           </div>
@@ -1219,7 +1217,7 @@ ${topics
           <input class="signup-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <div class="ct-send">
-            <button class="btn-explore ct-submit" type="submit"><span class="btn-text">SEND MESSAGE</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <button class="btn-explore ct-submit" type="submit"><span class="btn-text">Send message</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
             <p class="ct-note">Goes straight to my inbox. I reply by email. <a href="/privacy#contact-form">What happens to your message</a>.</p>
           </div>
           <p class="ct-status" role="status" aria-live="polite"></p>
@@ -1314,8 +1312,8 @@ function aboutPage(og, articles) {
           <h1 class="pp-title" id="ab-title"><span class="headline-line" data-enter="2">HI, I&rsquo;M</span><span class="headline-line" data-enter="2">BHAVISHYA.</span></h1>
           <p class="pp-summary" data-enter="3">I build AI products, make videos about the tools I use, and write down what I learn along the way. The line on the home page is the honest summary: I am figuring things out, and doing it in public.</p>
           <div class="pp-actions" data-enter="4">
-            <a href="/contact" class="btn-explore pp-visit"><span class="btn-text">SAY HI</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
-            <a href="/#projects" class="pp-back">SEE THE PROJECTS &rarr;</a>
+            <a href="/contact" class="btn-explore pp-visit"><span class="btn-text">Say hi</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+            <a href="/#projects" class="pp-back">See the projects &rarr;</a>
           </div>
         </div>
         <figure class="ab-photo" data-enter="3">
@@ -1357,7 +1355,7 @@ ${articleCards(articles.slice(0, 2), 'Latest writing', 'ab-latest-title')}
 
       <section class="cs-cta" aria-labelledby="ab-cta-title" data-reveal>
         <h2 class="cs-cta-line" id="ab-cta-title">Want to work on something together?</h2>
-        <a href="/contact" class="btn-explore pp-visit"><span class="btn-text">GET IN TOUCH</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="/contact" class="btn-explore pp-visit"><span class="btn-text">Get in touch</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
       </section>
     </main>`;
 
@@ -1491,10 +1489,10 @@ function notFoundPage(all) {
       <h1 class="pp-title" data-enter="2"><span class="headline-line">NOTHING</span><span class="headline-line">HERE.</span></h1>
       <p class="pp-summary" data-enter="3">This page wandered off. Maybe it is still driving around the playground. Try one of these instead:</p>
       <div class="pp-actions" data-enter="4">
-        <a href="/" class="btn-explore pp-visit"><span class="btn-text">BACK HOME</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
-        <a href="/#projects" class="pp-back">PROJECTS</a>
-        <a href="/worlds/" class="pp-back">3D WORLDS</a>
-        <a href="/articles/" class="pp-back">ARTICLES</a>
+        <a href="/" class="btn-explore pp-visit"><span class="btn-text">Back home</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="/#projects" class="pp-back">Projects</a>
+        <a href="/worlds/" class="pp-back">3D worlds</a>
+        <a href="/articles/" class="pp-back">Articles</a>
       </div>
       ${latest ? `<div class="nf-latest" data-enter="5"><p class="pp-label">Latest articles</p><ul>${latest}</ul></div>` : ''}
     </main>`;
@@ -1618,10 +1616,11 @@ for (const [i, p] of PROJECTS.entries()) {
   write(join(ROOT, `${p.slug}.html`), projectPage(p, i, og, articles));
 }
 
-const indexOg = await renderListOg('articles', { title: 'ARTICLES.', eyebrowText: 'Guides, notes & repos I like', subtitle: 'AI, building products and the web.', path: '/articles', badge: 'READ' });
-const worldsOg = await renderListOg('worlds', { title: '3D WORLDS.', eyebrowText: 'Explorable in your browser', subtitle: 'A room, an endless landscape and a car playground.', path: '/worlds', badge: 'ENTER' });
-const aboutOg = await renderListOg('about', { title: 'HI, I’M BHAVISHYA.', eyebrowText: 'About', subtitle: 'AI products, videos and writing. Figuring things out in public.', path: '/about', badge: 'ABOUT' });
-const contactOg = await renderListOg('contact', { title: 'SAY HI.', eyebrowText: 'Contact', subtitle: CONTACT_EMAIL, path: '/contact', badge: 'EMAIL' });
+await renderHomeOg();
+const indexOg = await renderListOg('articles', { title: 'ARTICLES.', eyebrowText: 'Guides, notes & repos I like', subtitle: 'AI, building products and the web.', path: '/articles', badge: 'Read' });
+const worldsOg = await renderListOg('worlds', { title: '3D WORLDS.', eyebrowText: 'Explorable in your browser', subtitle: 'A room, an endless landscape and a car playground.', path: '/worlds', badge: 'Enter' });
+const aboutOg = await renderListOg('about', { title: 'HI, I’M BHAVISHYA.', eyebrowText: 'About', subtitle: 'AI products, videos and writing. Figuring things out in public.', path: '/about', badge: 'About' });
+const contactOg = await renderListOg('contact', { title: 'SAY HI.', eyebrowText: 'Contact', subtitle: CONTACT_EMAIL, path: '/contact', badge: 'Email' });
 
 if (existsSync(ARTICLES_OUT)) rmSync(ARTICLES_OUT, { recursive: true });
 mkdirSync(ARTICLES_OUT, { recursive: true });
