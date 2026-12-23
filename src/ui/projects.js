@@ -27,8 +27,8 @@ function slideHtml(p, i) {
         <p class="pjd-summary">${esc(p.summary)}</p>
         ${proof}
         <div class="pjd-actions">
-          <a class="btn-explore pjd-primary" href="/${p.slug}"><span class="btn-text">FULL DETAILS</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
-          <a class="pjd-secondary" href="${p.url}" target="_blank" rel="noopener">${esc(cta.toUpperCase())} <span aria-hidden="true">&nearr;</span></a>
+          <a class="btn-explore pjd-primary" href="/${p.slug}"><span class="btn-text">Full details</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="pjd-secondary" href="${p.url}" target="_blank" rel="noopener">${esc(cta)} <span aria-hidden="true">&nearr;</span></a>
         </div>
       </div>
     </article>`;
@@ -41,7 +41,7 @@ export function initProjects({ onOpenChange } = {}) {
 
   detail.innerHTML = `
     <div class="pjd-bar">
-      <button type="button" class="pjd-close" aria-label="Back to all projects">&larr; ALL PROJECTS</button>
+      <button type="button" class="pjd-close" aria-label="Back to all projects">&larr; All projects</button>
       <div class="pjd-nav">
         <button type="button" class="pjd-arrow" data-dir="-1" aria-label="Previous project">&larr;</button>
         <span class="pjd-count" aria-live="polite"><span class="pjd-current">01</span> / ${String(PROJECTS.length).padStart(2, '0')}</span>

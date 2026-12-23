@@ -200,7 +200,7 @@ function initContact() {
 
     setState('sending', '');
     button.disabled = true;
-    label.textContent = 'SENDING';
+    label.textContent = 'Sending';
     try {
       // text/plain keeps this a "simple" request, which Apps Script accepts cross-origin
       const res = await fetch(form.action, { method: 'POST', body: JSON.stringify(data) });
@@ -247,7 +247,7 @@ function initSignup() {
       }
       setState('sending', '');
       button.disabled = true;
-      label.textContent = 'SENDING';
+      label.textContent = 'Sending';
       try {
         // text/plain keeps this a "simple" request, which Apps Script accepts cross-origin
         const res = await fetch(form.action, {
@@ -261,7 +261,7 @@ function initSignup() {
         const data = await res.json().catch(() => ({ ok: res.ok }));
         if (data.ok) {
           form.reset();
-          label.textContent = data.status === 'already_subscribed' ? 'SUBSCRIBED' : 'CHECK YOUR EMAIL';
+          label.textContent = data.status === 'already_subscribed' ? 'Subscribed' : 'Check your email';
           setState(
             'done',
             data.status === 'already_subscribed'
@@ -320,7 +320,7 @@ function initLightbox() {
   dialog.className = 'lightbox';
   dialog.setAttribute('aria-label', 'Image viewer');
   dialog.innerHTML = `
-    <div class="lb-bar"><span class="lb-count" aria-live="polite"></span><button type="button" class="lb-close" aria-label="Close viewer">CLOSE</button></div>
+    <div class="lb-bar"><span class="lb-count" aria-live="polite"></span><button type="button" class="lb-close" aria-label="Close viewer">Close</button></div>
     <div class="lb-stage">
       <button type="button" class="lb-prev" aria-label="Previous image">&larr;</button>
       <img alt="" />

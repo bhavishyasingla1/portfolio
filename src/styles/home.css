@@ -1,0 +1,3 @@
+/* Home page. One entry file keeps the order fixed: theme.css must always come last. */
+@import './index.css';
+@import './theme.css';

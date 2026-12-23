@@ -1,7 +1,6 @@
 /**
  * Project Detail Pages (/ringping, /rankkiwi, /linkedinrank)
- * Same Swiss grid language as the landing page, laid out on a fixed 64px grid.
- * The content column is 17 cells wide and centred, so its edges sit on grid lines.
+ * Long-form pages on a 1088px column, in steps of 64px. The page behind them is plain.
  */
 
 @import './variables.css';
@@ -23,24 +22,11 @@ body.project-page {
 }
 
 .project-page {
-  --grid-size: 64px;
   --pp-width: 1088px; /* 17 × 64 */
   background-color: var(--color-bg);
   color: var(--color-text-primary);
   min-height: 100vh;
   overflow-x: hidden;
-}
-
-.project-page .grid-background {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-size: var(--grid-size) var(--grid-size);
-  background-position: 50% 0;
-  background-image:
-    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
 }
 
 .sr-only {
@@ -517,14 +503,6 @@ body.project-page {
 
 /* Mobile */
 @media (max-width: 768px) {
-  .project-page {
-    --grid-size: 48px;
-  }
-
-  .project-page .grid-background {
-    background-position: 20px 0;
-  }
-
   .pp-container {
     max-width: none;
     width: auto;
@@ -1575,7 +1553,7 @@ body.project-page {
 }
 
 .proof-stars {
-  color: #f5b301;
+  color: var(--color-star);
   letter-spacing: 1px;
   margin-right: 2px;
 }
@@ -1823,10 +1801,8 @@ body.project-page {
 .chart-title {
   margin: 0 0 18px !important;
   font-family: var(--font-body);
-  font-size: 11px !important;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 14px !important;
+  font-weight: 500;
   color: var(--color-text-muted) !important;
 }
 

@@ -1,0 +1,834 @@
+/**
+ * Theme: shapes and type for the plum, lime and cream look.
+ * Always loaded last, through home.css (home) or pages.css (every other page).
+ * Colours live in variables.css.
+ *
+ *   Plain page   no lines or patterns behind the content
+ *   Buttons      round; the main one is plum with lime writing
+ *   Labels       sentence case, 13-15px (they used to be tiny spaced capitals)
+ *   Footer       a full-width plum block: the one loud moment on each page
+ */
+
+/* ───────────── Type ───────────── */
+.brand {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.hero-headline {
+  margin-bottom: 28px;
+}
+
+.hero-subtitle,
+.pp-tagline,
+.pjd-tagline {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.4;
+  text-transform: none;
+  opacity: 1;
+}
+
+.site-nav-link,
+.header-link,
+.social-link,
+.legal-edge,
+.pp-back,
+.pp-crumbs,
+.pp-eyebrow,
+.pjd-eyebrow,
+.pjd-secondary,
+.pjd-close,
+.pjd-count,
+.exp-tag,
+.author-links a,
+.sf-kicker {
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pp-label,
+.pj-label,
+.pj-tag,
+.card-meta,
+.al-date,
+.al-meta,
+.shot-url,
+.pp-logo-tile figcaption,
+.pp-fact dt,
+.pp-copy,
+.world-facts dt,
+.yt-kicker,
+.prose .yt-open,
+.proof-link,
+.lb-bar,
+.lightbox button,
+.ct-topics legend,
+.ct-field > span,
+.prose th,
+.prose figure.chart .chart-title,
+.articles-edge-latest,
+.selector-footer,
+.selector-index-label,
+.btn-exit-stage,
+.stage-title,
+.loading-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* a label that heads a whole section is a heading, so it looks like one */
+.pp-section-head .pp-label,
+.cs-how .pp-label,
+.cs-decisions .pp-label,
+.cs-gallery .pp-label,
+.cs-editions .pp-label,
+.cards > .pp-label {
+  font-family: var(--font-headline);
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+}
+
+.pp-note,
+.proof-source,
+.proof-quote cite {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.pp-crumbs {
+  line-height: 1.4;
+}
+
+.ar-toc a::before {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* ───────────── Lines: soft, never black ───────────── */
+.pp-facts,
+.pp-section-head,
+.cs-how .pp-label,
+.cs-decisions .pp-label,
+.cards > .pp-label,
+.cs-cta,
+.world,
+.cs-why,
+.author,
+.ar-layout,
+.ar-pager,
+.pp-next,
+.ct-grid,
+.pjd-viewport,
+.pp-next-link,
+.ar-body,
+.ab-hero {
+  border-color: var(--line-3);
+}
+
+/* ───────────── Buttons ───────────── */
+.btn-explore,
+.btn-back,
+.btn-exit-stage,
+.pjd-close,
+.pjd-arrow,
+.share-btn,
+.code-copy,
+.nav-btn,
+.al-chip,
+.ar-tags a,
+.proof-link,
+.theme-toggle,
+.lightbox button {
+  border-radius: 999px;
+}
+
+.btn-explore {
+  gap: 14px;
+  width: auto;
+  height: 56px;
+  min-height: 0;
+  padding: 0 26px;
+  background: transparent;
+  border: 1.5px solid var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
+.btn-explore.btn-projects,
+.btn-explore.pp-visit,
+.btn-explore.pjd-primary,
+.btn-explore.ct-submit,
+.btn-explore.signup-btn {
+  height: 56px;
+  padding: 0 26px;
+  gap: 14px;
+  background: var(--btn-bg);
+  border: 1.5px solid var(--btn-bg);
+  color: var(--btn-ink);
+  box-shadow: none;
+}
+
+.btn-back,
+.pjd-close,
+.share-btn,
+.code-copy,
+.nav-btn,
+.al-chip,
+.ar-tags a,
+.proof-link {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.btn-back {
+  width: auto;
+  height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--line-3);
+}
+
+.pjd-close {
+  height: 44px;
+  padding: 0 20px;
+}
+
+.pjd-arrow,
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+}
+
+.proof-link {
+  padding: 10px 18px;
+  border-color: var(--line-3);
+}
+
+.nav-btn {
+  height: 44px;
+  padding: 0 18px;
+}
+
+/* the old sweep fill is not needed: the colours simply swap */
+.cta-wrapper .btn-explore::before {
+  content: none;
+}
+
+.cta-wrapper .btn-explore,
+.btn-explore {
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 160ms ease;
+}
+
+@media (hover: hover) {
+  .btn-explore:hover,
+  .cta-wrapper .btn-explore:hover {
+    background: var(--color-text-primary);
+    border-color: var(--color-text-primary);
+    color: var(--color-bg);
+  }
+
+  .btn-explore.btn-projects:hover,
+  .btn-explore.pp-visit:hover,
+  .btn-explore.pjd-primary:hover,
+  .btn-explore.ct-submit:hover,
+  .btn-explore.signup-btn:hover {
+    background: var(--btn-hover-bg);
+    border-color: var(--btn-hover-bg);
+    color: var(--btn-hover-ink);
+    box-shadow: none;
+  }
+
+  .btn-back:hover {
+    border-color: var(--color-text-primary);
+  }
+}
+
+/* ───────────── Focus ───────────── */
+:focus-visible {
+  outline-color: var(--color-accent-ink);
+}
+
+/* ───────────── Cards and frames: rounded, no corner ticks ───────────── */
+.pp-logo-tile::before,
+.pp-logo-tile::after,
+.shot-view::before,
+.shot-view::after,
+.signup::before {
+  content: none;
+}
+
+.pp-logo-tile,
+.pjd-logo,
+.signup,
+.proof,
+.prose figure.chart,
+.prose figure.yt.is-vertical {
+  border-color: var(--line-1);
+  border-radius: 24px;
+}
+
+.pp-logo-tile,
+.pjd-logo {
+  overflow: hidden;
+}
+
+.shot-bar {
+  border-radius: 18px 18px 0 0;
+  border-color: var(--line-1);
+}
+
+.shot-dots i {
+  border: 0;
+  border-radius: 50%;
+  background: var(--line-3);
+}
+
+.shot-view {
+  border-radius: 18px;
+  border-color: var(--line-1);
+}
+
+.shot-bar + .shot-view {
+  border-radius: 0 0 18px 18px;
+}
+
+.shot-zoom {
+  border-radius: 50%;
+}
+
+.world-shot,
+.card-thumb,
+.al-thumb,
+.ed-cover,
+.yt-play,
+.yt iframe,
+.prose figure img,
+.prose img {
+  border-color: var(--line-1);
+  border-radius: 18px;
+}
+
+.al-thumb,
+.ed-cover {
+  border-radius: 14px;
+}
+
+.prose pre {
+  background: #20142e;
+  border-color: transparent;
+  border-radius: 16px;
+}
+
+:root[data-theme='dark'] .prose pre {
+  background: #170d22;
+}
+
+.code-copy {
+  height: 34px;
+  padding: 0 14px;
+  background: #38264c;
+  border-color: transparent;
+  color: #fff9f1;
+}
+
+.code-copy.is-done {
+  background: #cbf990;
+  color: #20142e;
+}
+
+.prose code {
+  border-radius: 6px;
+}
+
+.prose pre code {
+  border-radius: 0;
+}
+
+.prose blockquote {
+  border-left: 4px solid var(--color-accent);
+}
+
+.cs-step-num {
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.world-enter {
+  left: 14px;
+  bottom: 14px;
+  padding: 12px 18px;
+  gap: 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: 0;
+  transform: translateY(calc(100% + 16px));
+}
+
+.ab-glyph {
+  border-radius: 10px;
+}
+
+/* ───────────── Header ───────────── */
+.site-nav {
+  gap: 30px;
+}
+
+.site-nav-link::after {
+  height: 3px;
+  border-radius: 3px;
+}
+
+/* lime alone is too pale to mark the current page on cream */
+:root[data-theme='light'] .site-nav-link::after {
+  background: var(--color-pink);
+}
+
+.theme-toggle {
+  border-color: var(--line-2);
+}
+
+/* ───────────── Home ───────────── */
+.site-container {
+  --home-edge: 64px;
+  padding: 40px var(--home-edge);
+}
+
+.site-header {
+  padding-left: 0;
+}
+
+.header-actions {
+  gap: 26px;
+}
+
+.hero-content {
+  padding-left: 0;
+  transform: none;
+}
+
+.hero-visual {
+  margin-right: 5vw;
+}
+
+.hero-headline {
+  font-size: clamp(3.5rem, 8vw, 136px);
+}
+
+.hero-content {
+  flex: 0 1 auto;
+  max-width: none;
+}
+
+.articles-edge,
+.social-edge,
+.legal-edge {
+  bottom: 40px;
+}
+
+.articles-edge {
+  left: 64px;
+  gap: 6px;
+}
+
+.social-edge {
+  right: 64px;
+}
+
+.social-list {
+  gap: 24px;
+}
+
+.social-list li:last-child {
+  margin-left: 0;
+}
+
+.articles-edge-title {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.articles-edge-kicker,
+.al-new {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.selector-content {
+  max-width: 1400px;
+}
+
+.exp-title {
+  letter-spacing: -0.04em;
+}
+
+.exp-dash {
+  visibility: hidden;
+}
+
+@media (hover: hover) {
+  .experience-link:hover .exp-tag {
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: none;
+  }
+}
+
+/* short laptop screens: the lists need the room, so the articles corner steps aside */
+@media (max-height: 760px) and (min-width: 1025px) {
+  body.mode-selector .articles-edge {
+    display: none;
+  }
+
+  .experience-link {
+    padding-block: 16px;
+  }
+
+  .selector-footer {
+    margin-top: 16px;
+  }
+}
+
+/* project tiles: separate white cards instead of a ruled table */
+.pj-grid {
+  gap: 16px;
+  border: 0;
+}
+
+.pj-cell {
+  border: 0;
+}
+
+.pj-tile {
+  background: var(--surface);
+  border-radius: 24px;
+}
+
+.pj-tile::before {
+  content: none;
+}
+
+.pj-name {
+  letter-spacing: -0.03em;
+}
+
+@media (hover: hover) {
+  .pj-tile:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .pj-tile:hover .pj-num,
+  .pj-tile:hover .pj-tag {
+    color: var(--color-on-accent);
+  }
+}
+
+.pjd-dot {
+  border-radius: 999px;
+}
+
+:root[data-theme='light'] .pjd-dot[aria-selected='true'] {
+  background: var(--color-text-primary);
+}
+
+/* ───────────── Articles ───────────── */
+.al-chip[aria-pressed='true'] {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-ink);
+}
+
+:root[data-theme='light'] .al-search:focus-within {
+  border-bottom-color: var(--color-text-primary);
+  box-shadow: 0 1px 0 0 var(--color-text-primary);
+}
+
+:root[data-theme='light'] .read-progress span {
+  background: var(--color-pink);
+}
+
+.read-progress span {
+  box-shadow: none;
+}
+
+.chart-bar {
+  border-radius: 0 8px 8px 0;
+}
+
+:root[data-theme='dark'] .chart-bar {
+  background: var(--color-accent);
+}
+
+.ar-byline img,
+.author-photo {
+  border: 0;
+  border-radius: 50%;
+}
+
+/* ───────────── Forms ───────────── */
+.ct-topic span {
+  border-radius: 999px;
+}
+
+.ct-field input,
+.ct-field textarea {
+  border-radius: 14px;
+}
+
+.ct-field input:focus,
+.ct-field textarea:focus {
+  box-shadow: 0 0 0 4px var(--color-accent);
+}
+
+.ct-form[data-state='done'] .ct-status {
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: none;
+}
+
+/* sign-up: the lime card */
+.signup {
+  background: var(--color-accent);
+  border: 0;
+  color: var(--color-on-accent);
+}
+
+.signup .signup-title,
+.signup .pp-label,
+.signup .signup-desc,
+.signup .signup-status {
+  color: var(--color-on-accent);
+}
+
+.signup .signup-row {
+  align-items: center;
+  padding: 5px;
+  background: #fff9f1;
+  border: 1.5px solid #20142e;
+  border-radius: 999px;
+}
+
+.signup .signup-row:focus-within {
+  border-color: #20142e;
+  box-shadow: 0 0 0 3px #20142e;
+}
+
+.signup .signup-input {
+  height: 48px;
+  color: #20142e;
+}
+
+.signup .signup-input::placeholder {
+  color: #6f6380;
+}
+
+.signup .btn-explore.signup-btn,
+.signup-form[data-state='done'] .btn-explore.signup-btn {
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #20142e;
+  color: #cbf990;
+}
+
+.signup-form[data-state='error'] .signup-status {
+  color: #a30f2f;
+}
+
+@media (hover: hover) {
+  .signup .btn-explore.signup-btn:hover {
+    background: #38264c;
+    color: #cbf990;
+  }
+}
+
+/* ───────────── Footer: full-width plum, in both themes ───────────── */
+.site-footer {
+  --color-bg: #20142e;
+  --color-text-primary: #fff9f1;
+  --color-text-body: #e6dcea;
+  --color-text-muted: #c0b3cc;
+  --color-text-light: #ab9dba;
+  --color-accent-ink: #cbf990;
+  --line-1: rgba(255, 249, 241, 0.1);
+  --line-2: rgba(255, 249, 241, 0.14);
+  --line-3: rgba(255, 249, 241, 0.24);
+  color-scheme: dark;
+  color: var(--color-text-body);
+  border-top: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+/* the block runs edge to edge while the content stays on the page column */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: var(--color-bg);
+}
+
+:root[data-theme='dark'] .site-footer {
+  --color-bg: #170d22;
+}
+
+.sf-cta {
+  padding-top: 88px;
+}
+
+.sf-kicker {
+  font-size: 19px;
+}
+
+.sf-mail,
+.sf-mail-arrow {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .sf-mail:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+/* ───────────── Tablet and phone ───────────── */
+@media (max-width: 1024px), (orientation: portrait) {
+  .site-container {
+    padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .hero-visual {
+    margin-right: 0;
+  }
+
+  .hero-headline {
+    font-size: clamp(2.9rem, 13.6vw, 6rem);
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+
+  .btn-explore,
+  .btn-explore.btn-projects {
+    height: 48px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+
+  .cta-wrapper {
+    gap: 8px;
+  }
+
+  .social-edge {
+    bottom: auto;
+    right: auto;
+  }
+
+  .social-link {
+    font-size: 13.5px;
+  }
+
+  .exp-tag {
+    font-size: 13.5px;
+  }
+
+  .pj-grid {
+    gap: 10px;
+  }
+
+  .pj-tile {
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pp-tagline {
+    font-size: 17px;
+  }
+
+  .pp-header .theme-toggle,
+  .site-header .theme-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn-explore.pp-visit,
+  .btn-explore.pjd-primary,
+  .btn-explore.ct-submit {
+    height: 54px;
+    font-size: 16px;
+  }
+
+  .signup .btn-explore.signup-btn {
+    font-size: 15px;
+  }
+
+  .site-nav-extra p a {
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  html.js .site-nav-top {
+    border-bottom-color: var(--line-2);
+  }
+
+  html.js .site-nav-link[aria-current='true']::after {
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .signup {
+    padding: 28px 22px;
+  }
+
+  .sf-cta {
+    padding-top: 64px;
+  }
+
+  .sf-kicker {
+    font-size: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  .btn-explore,
+  .site-footer {
+    border: 1px solid;
+  }
+}

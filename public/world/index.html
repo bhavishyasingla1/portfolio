@@ -109,7 +109,8 @@
   /* The page's title and description, for search engines and screen readers. Nothing is drawn over the
      world: a full-screen title card used to flash here for a moment and could not be read in time. */
   .ws{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-  .exit-control:hover{background-color:#2f55ff!important;border-color:#2f55ff!important;color:#fff!important;box-shadow:0 0 20px rgba(64,104,255,.6)!important}
+  .exit-control{background-color:#fff9f1!important;border-color:#20142e!important;color:#20142e!important;border-radius:999px!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+  .exit-control:hover{background-color:#cbf990!important;border-color:#cbf990!important;color:#20142e!important;box-shadow:none!important}
 </style>
 <div id="ws" class="ws">
   <h1>Infinite World</h1>
@@ -123,7 +124,7 @@
                 document.documentElement.classList.add('is-embedded');
             }
         </script>
-        <a href="/" class="exit-control" id="exit-btn" onclick="if(window.parent && window.parent !== window){window.parent.postMessage({type:'EXIT_EXPERIENCE'},'*');return false;}">← HOME</a>
+        <a href="/" class="exit-control" id="exit-btn" onclick="if(window.parent && window.parent !== window){window.parent.postMessage({type:'EXIT_EXPERIENCE'},'*');return false;}">← Home</a>
         <style>
             .is-embedded .exit-control {
                 display: none !important;
@@ -214,10 +215,10 @@
             }
             .mobile-dpad .dpad-btn:active,
             .mobile-dpad .dpad-btn.is-active {
-                background: rgba(47, 85, 255, 0.45);
-                border-color: #8098ff;
-                color: #ffffff;
-                box-shadow: 0 0 24px rgba(64, 104, 255, 0.7);
+                background: rgba(203, 249, 144, 0.9);
+                border-color: #cbf990;
+                color: #20142e;
+                box-shadow: none;
                 transform: scale(0.92);
             }
         </style>

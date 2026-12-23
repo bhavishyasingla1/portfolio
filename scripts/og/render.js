@@ -3,13 +3,13 @@
  * Uses satori (layout → SVG) and resvg (SVG → PNG). Called by scripts/build-pages.js.
  * Output: public/og/<name>.png
  *
- * Three layouts, one system: the site grid, Space Grotesk headlines, an electric-blue accent bar
+ * Three layouts, one system: a plain page, Space Grotesk headlines, a lime accent bar
  * on the left edge, and real imagery on the right (product screenshot or article cover).
  */
 
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'fs';
 import { join } from 'path';
 import sharp from 'sharp';
 import { createHash } from 'crypto';
@@ -20,7 +20,7 @@ const OUT = join(ROOT, 'public', 'og');
 const FONT_DIR = join(ROOT, 'scripts', 'og', 'fonts');
 // Fingerprints of the last render, so unchanged images are skipped (kept out of public/)
 const STAMPS = join(ROOT, 'scripts', 'og', '.cache');
-const VERSION = 'v11';
+const VERSION = 'v13';
 
 const fonts = [
   { name: 'Space Grotesk', data: readFileSync(join(FONT_DIR, 'SpaceGrotesk-Bold.ttf')), weight: 700, style: 'normal' },
@@ -49,10 +49,9 @@ const h = (type, style, ...children) => ({
 const img = (src, style) => ({ type: 'img', props: { src, style, width: style.width, height: style.height } });
 
 const THEMES = {
-  light: { bg: '#f2f2f4', ink: '#000000', muted: '#555555', faint: '#7a7a80', grid: 'rgba(0,0,0,0.06)', tile: '#ffffff', line: 'rgba(0,0,0,0.16)', accent: '#1f3dff' },
-  dark: { bg: '#0c0c0e', ink: '#f2f2f4', muted: '#a1a1aa', faint: '#7c7c86', grid: 'rgba(255,255,255,0.06)', tile: '#151518', line: 'rgba(255,255,255,0.18)', accent: '#3355ff' }
+  light: { bg: '#fff9f1', ink: '#20142e', muted: '#5f5370', faint: '#6f6380', tile: '#ffffff', line: 'rgba(32,20,46,0.16)', accent: '#cbf990', accentInk: '#b81d62' },
+  dark: { bg: '#20142e', ink: '#fff9f1', muted: '#c0b3cc', faint: '#ab9dba', tile: '#2b1d3c', line: 'rgba(255,249,241,0.18)', accent: '#cbf990', accentInk: '#cbf990' }
 };
-const GRID = 63; // 1200 ÷ 63 ≈ 19 cells, 630 ÷ 63 = 10 cells: lines land on the bottom edge
 
 function canvas(t, children) {
   return h(
@@ -62,8 +61,6 @@ function canvas(t, children) {
       height: 630,
       position: 'relative',
       backgroundColor: t.bg,
-      backgroundImage: `linear-gradient(to right, ${t.grid} 1px, transparent 1px), linear-gradient(to bottom, ${t.grid} 1px, transparent 1px)`,
-      backgroundSize: `${GRID}px ${GRID}px`,
       fontFamily: 'Inter',
       color: t.ink
     },
@@ -73,20 +70,20 @@ function canvas(t, children) {
   );
 }
 
-const brand = (t) => h('div', { fontFamily: 'Space Grotesk', fontSize: 20, letterSpacing: 4 }, 'BHAVISHYA SINGLA');
+const brand = (t) => h('div', { fontFamily: 'Space Grotesk', fontSize: 26, letterSpacing: -0.5 }, 'Bhavishya Singla');
 
 function eyebrow(t, num, text) {
   return h(
     'div',
-    { fontSize: 19, fontWeight: 600, letterSpacing: 4, color: t.muted, textTransform: 'uppercase', marginBottom: 22 },
-    num ? h('span', { color: t.accent, marginRight: 14 }, num) : null,
+    { fontSize: 23, fontWeight: 500, color: t.muted, marginBottom: 22 },
+    num ? h('span', { color: t.accentInk, marginRight: 14 }, num) : null,
     num ? h('span', { marginRight: 14 }, '—') : null,
     text
   );
 }
 
 const badge = (t, text) =>
-  h('div', { backgroundColor: t.accent, color: '#fff', padding: '6px 12px', marginRight: 16, fontSize: 17, fontWeight: 600, letterSpacing: 3 }, text);
+  h('div', { backgroundColor: t.accent, color: '#20142e', borderRadius: 99, padding: '8px 18px', marginRight: 16, fontSize: 19, fontWeight: 600, letterSpacing: 0 }, text);
 
 /** A window frame holding a real screenshot. It runs off the right and bottom edges on purpose. */
 function windowFrame(t, src, { width, height, label }) {
@@ -105,11 +102,11 @@ function windowFrame(t, src, { width, height, label }) {
     },
     h(
       'div',
-      { height: 38, alignItems: 'center', padding: '0 16px', borderBottom: `1px solid ${t.line}`, fontSize: 14, fontWeight: 600, letterSpacing: 2, color: t.faint },
-      h('div', { width: 9, height: 9, border: `1.5px solid ${t.faint}`, marginRight: 6 }),
-      h('div', { width: 9, height: 9, border: `1.5px solid ${t.faint}`, marginRight: 6 }),
-      h('div', { width: 9, height: 9, border: `1.5px solid ${t.faint}`, marginRight: 16 }),
-      label.toUpperCase()
+      { height: 38, alignItems: 'center', padding: '0 16px', borderBottom: `1px solid ${t.line}`, fontSize: 15, fontWeight: 500, color: t.faint },
+      h('div', { width: 10, height: 10, borderRadius: 5, backgroundColor: t.line, marginRight: 6 }),
+      h('div', { width: 10, height: 10, borderRadius: 5, backgroundColor: t.line, marginRight: 6 }),
+      h('div', { width: 10, height: 10, borderRadius: 5, backgroundColor: t.line, marginRight: 16 }),
+      label
     ),
     img(src, { width: width - 2, height: height - 39 })
   );
@@ -143,7 +140,7 @@ async function projectCard(p) {
         'div',
         { alignItems: 'center', marginBottom: 26 },
         h('div', { width: 64, height: 64, marginRight: 18, overflow: 'hidden', borderRadius: p.logoCover ? 0 : 14 }, img(logo, { width: 64, height: 64 })),
-        h('div', { fontSize: 19, fontWeight: 600, letterSpacing: 4, color: t.muted, textTransform: 'uppercase' }, h('span', { color: t.accent, marginRight: 12 }, p.num), p.tag.split('·')[0].trim())
+        h('div', { fontSize: 23, fontWeight: 500, color: t.muted }, h('span', { color: t.accentInk, marginRight: 12 }, p.num), p.tag.split('·')[0].trim())
       ),
       h(
         'div',
@@ -154,13 +151,12 @@ async function projectCard(p) {
     ),
     h(
       'div',
-      { position: 'absolute', left: 72, bottom: 52, alignItems: 'center', fontSize: 17, fontWeight: 600, letterSpacing: 3, color: t.faint },
-      badge(t, p.schemaType === 'Periodical' ? 'NEWSLETTER' : 'CASE STUDY'),
+      { position: 'absolute', left: 72, bottom: 52, alignItems: 'center', fontSize: 20, fontWeight: 500, color: t.faint },
+      badge(t, p.schemaType === 'Periodical' ? 'Newsletter' : 'Case study'),
       // keep the line clear of the screenshot: two facts when they are short, otherwise one
       (p.facts.slice(0, 2).map(([, v]) => v).join('  ·  ').length <= 26 ? p.facts.slice(0, 2) : p.facts.slice(0, 1))
         .map(([, v]) => v)
         .join('  ·  ')
-        .toUpperCase()
     )
   ]);
 }
@@ -192,7 +188,7 @@ async function articleCard(a) {
         'div',
         { flexDirection: 'column' },
         h('div', { fontSize: 19, fontWeight: 600 }, 'Bhavishya Singla'),
-        h('div', { fontSize: 16, fontWeight: 500, letterSpacing: 2, color: t.faint, marginTop: 4 }, `${a.dateLabel}  ·  ${a.minutes} MIN READ`)
+        h('div', { fontSize: 16, fontWeight: 500, color: t.faint, marginTop: 4 }, `${a.dateLabel}  ·  ${a.minutes} min read`)
       )
     )
   ]);
@@ -234,6 +230,30 @@ async function render(name, tree, fingerprint) {
   console.log(`✓ public/og/${name}.png`);
   return `/og/${name}.png`;
 }
+
+/** The home page's own card: the headline and the same cut-out photo as the hero. */
+async function homeCard() {
+  const t = THEMES.light;
+  const photo = await dataUri('/hero-poster-alpha.webp', { width: 640 });
+  return canvas(t, [
+    img(photo, { position: 'absolute', left: 806, top: -8, width: 363, height: 645 }),
+    h('div', { position: 'absolute', left: 72, top: 52 }, brand(t)),
+    h(
+      'div',
+      { position: 'absolute', left: 72, top: 178, flexDirection: 'column' },
+      h('div', { flexDirection: 'column', fontFamily: 'Space Grotesk', fontSize: 132, lineHeight: 0.88, letterSpacing: -7, marginBottom: 34 }, h('div', {}, 'FIGURING'), h('div', {}, 'THINGS OUT.')),
+      h('div', { fontSize: 29, fontWeight: 500, color: t.muted }, 'AI products, videos and 3D worlds')
+    ),
+    h('div', { position: 'absolute', left: 72, bottom: 52, alignItems: 'center' }, badge(t, 'bhavishyasingla.com'))
+  ]);
+}
+
+// Also written to /og-image.png, the address every page falls back to
+export const renderHomeOg = async () => {
+  const url = await render('home', homeCard, { home: 1 });
+  copyFileSync(join(OUT, 'home.png'), join(ROOT, 'public', 'og-image.png'));
+  return url;
+};
 
 export const renderProjectOg = (p) => render(p.slug, () => projectCard(p), p);
 export const renderArticleOg = (a) =>
