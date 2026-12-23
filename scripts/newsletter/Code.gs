@@ -166,25 +166,19 @@ function safeCell_(value) {
 }
 
 function contactHtml_(name, email, topic, message, source, when) {
-  const row = function (label, value) {
-    return (
-      '<tr><td style="padding:12px 0;border-bottom:1px solid ' + LINE + ';font:600 10px/1.4 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:' + MUTED + ';width:120px;">' + label + '</td>' +
-      '<td style="padding:12px 0;border-bottom:1px solid ' + LINE + ';font:500 15px/1.4 ' + FONT + ';color:' + INK + ';word-break:break-word;">' + value + '</td></tr>'
-    );
-  };
   const inner =
-    '<tr><td style="padding:32px 36px 8px;">' +
-    '<div style="display:inline-block;padding:3px 7px;margin-bottom:16px;background:' + NEON + ';font:700 10px/1.4 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:#fff;">' + escape_(topic) + '</div>' +
+    '<tr><td style="padding:32px 28px 8px;">' +
+    pill_(escape_(topic)) +
     '<h1 style="margin:0 0 20px;font:800 26px/1.15 ' + FONT + ';letter-spacing:-0.02em;color:' + INK + ';">' + escape_(name) + ' wrote to you</h1>' +
-    '<div style="margin:0 0 24px;padding:18px 20px;border-left:3px solid ' + NEON + ';background:' + BG + ';font:400 16px/1.7 ' + FONT + ';color:#27272a;white-space:pre-wrap;word-break:break-word;">' + escape_(message) + '</div>' +
+    '<div style="margin:0 0 24px;padding:18px 20px;border-radius:14px;background:' + BG + ';font:400 16px/1.7 ' + FONT + ';color:' + TEXT + ';white-space:pre-wrap;word-break:break-word;">' + escape_(message) + '</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    row('From', escape_(name)) +
-    row('Email', '<a href="mailto:' + escape_(email) + '" style="color:' + INK + ';">' + escape_(email) + '</a>') +
-    row('Sent from', escape_(source)) +
-    row('When', escape_(when)) +
+    detailRow_('From', escape_(name)) +
+    detailRow_('Email', link_('mailto:' + escape_(email), escape_(email))) +
+    detailRow_('Sent from', pageLink_(source)) +
+    detailRow_('When', escape_(when)) +
     '</table></td></tr>' +
-    '<tr><td style="padding:20px 36px 32px;">' +
-    '<a href="mailto:' + escape_(email) + '?subject=' + encodeURIComponent('Re: ' + topic) + '" style="display:inline-block;padding:13px 18px;background:' + INK + ';color:#fff;font:600 12px/1 ' + FONT + ';letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;">Reply to ' + escape_(name.split(' ')[0]) + ' &rarr;</a>' +
+    '<tr><td style="padding:24px 28px 24px;">' +
+    button_('mailto:' + escape_(email) + '?subject=' + encodeURIComponent('Re: ' + topic), 'Reply to ' + escape_(name.split(' ')[0])) +
     '</td></tr>';
   return shell_(inner, message.slice(0, 120));
 }
@@ -288,11 +282,11 @@ function subscriberCount_() {
 function sendConfirm_(email, token) {
   const link = CONFIG.EXEC_URL + '?confirm=' + token;
   const inner =
-    '<tr><td style="padding:36px;">' +
+    '<tr><td style="padding:32px 28px;">' +
     '<h1 style="margin:0 0 20px;font:800 28px/1.15 ' + FONT + ';color:' + INK + ';">One tap to confirm</h1>' +
-    '<p style="margin:0 0 24px;font:400 16px/1.7 ' + FONT + ';color:#27272a;">Someone entered this address on bhavishyasingla.com. If it was you, please confirm and you are on the list.</p>' +
-    '<a href="' + link + '" style="display:inline-block;padding:13px 18px;background:' + INK + ';color:#fff;font:600 14px/1 ' + FONT + ';text-decoration:none;">Confirm my email</a>' +
-    '<p style="margin:24px 0 0;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">Not you? Ignore this email. You are not on the list.</p>' +
+    '<p style="margin:0 0 24px;font:400 16px/1.7 ' + FONT + ';color:' + TEXT + ';">Someone entered this address on ' + link_(CONFIG.SITE_URL, 'bhavishyasingla.com') + '. If it was you, please confirm and you are on the list.</p>' +
+    button_(link, 'Confirm my email') +
+    '<p style="margin:16px 0 0;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">Not you? Ignore this email. You are not on the list.</p>' +
     '</td></tr>';
   MailApp.sendEmail({
     to: email,
@@ -359,12 +353,45 @@ function notifyOwner_(email, source) {
 
 /* ───────────────────────── email templates ───────────────────────── */
 
-const INK = '#0c0c0e';
-const MUTED = '#6b6b73';
-const LINE = '#e4e4e7';
-const BG = '#f2f2f4';
-const NEON = '#1f3dff'; // brand accent (electric blue), white text on top
+// Same colours as the site (src/styles/variables.css)
+const INK = '#20142e'; // plum
+const TEXT = '#3a2d4a';
+const MUTED = '#6f6380';
+const LINE = '#eae1d6';
+const BG = '#fff9f1'; // cream
+const LIME = '#cbf990';
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+function pill_(text) {
+  return '<div style="display:inline-block;padding:5px 12px;margin-bottom:16px;border-radius:999px;background:' + LIME + ';font:600 13px/1.4 ' + FONT + ';color:' + INK + ';">' + text + '</div>';
+}
+
+/** Main buttons are plum with lime writing; the second one in a pair is an outline. */
+function button_(href, label, outline) {
+  return (
+    '<a href="' + href + '" style="display:inline-block;margin:0 8px 8px 0;padding:15px 24px;border-radius:999px;border:1px solid ' + INK + ';' +
+    'font:600 15px/1 ' + FONT + ';text-decoration:none;' +
+    (outline ? 'background:#ffffff;color:' + INK + ';' : 'background:' + INK + ';color:' + LIME + ';') +
+    '">' + label + '</a>'
+  );
+}
+
+/** Gmail turns bare addresses into bright blue links; a link of our own keeps them plum. */
+function link_(href, text) {
+  return '<a href="' + href + '" style="color:' + INK + ';">' + text + '</a>';
+}
+
+function pageLink_(source) {
+  const s = escape_(source);
+  return s.indexOf('https://') === 0 ? link_(s, s) : s;
+}
+
+function detailRow_(label, value) {
+  return (
+    '<tr><td style="padding:12px 12px 12px 0;border-bottom:1px solid ' + LINE + ';font:400 14px/1.4 ' + FONT + ';color:' + MUTED + ';width:120px;vertical-align:top;">' + label + '</td>' +
+    '<td style="padding:12px 0;border-bottom:1px solid ' + LINE + ';font:500 15px/1.4 ' + FONT + ';color:' + INK + ';word-break:break-word;">' + value + '</td></tr>'
+  );
+}
 
 function shell_(inner, preheader) {
   return (
@@ -372,42 +399,33 @@ function shell_(inner, preheader) {
     '<meta name="color-scheme" content="light only"></head>' +
     '<body style="margin:0;padding:0;background:' + BG + ';">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' + escape_(preheader) + '</div>' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + BG + ';">' +
-    '<tr><td align="center" style="padding:40px 16px;">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ' + LINE + ';">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' + BG + '" style="background:' + BG + ';">' +
+    '<tr><td align="center" style="padding:32px 12px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-collapse:separate;background:#ffffff;border:1px solid ' + LINE + ';border-radius:20px;overflow:hidden;text-align:left;">' +
+    // Plum band with the photo and name, like the footer of the site
+    '<tr><td bgcolor="' + INK + '" style="padding:20px 28px;background:' + INK + ';border-radius:19px 19px 0 0;">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+    '<td style="vertical-align:middle;"><img src="' + CONFIG.AVATAR_URL + '" width="44" height="44" alt="" style="display:block;border-radius:50%;"></td>' +
+    '<td style="vertical-align:middle;padding-left:14px;font:700 17px/1.3 ' + FONT + ';color:' + BG + ';">Bhavishya Singla</td>' +
+    '</tr></table></td></tr>' +
     inner +
     '</table>' +
-    '<p style="margin:20px 0 0;font:500 11px/1.6 ' + FONT + ';letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;">' +
-    '<a href="' + CONFIG.SITE_URL + '" style="color:#a1a1aa;text-decoration:none;">bhavishyasingla.com</a></p>' +
+    '<p style="margin:20px 0 0;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">' +
+    '<a href="' + CONFIG.SITE_URL + '" style="color:' + MUTED + ';text-decoration:none;">bhavishyasingla.com</a></p>' +
     '</td></tr></table></body></html>'
   );
 }
 
 function thankYouHtml_() {
-  const p = 'margin:0 0 18px;font:400 16px/1.7 ' + FONT + ';color:#27272a;';
-  const button = function (href, label, dark) {
-    return (
-      '<a href="' + href + '" style="display:inline-block;margin:0 8px 8px 0;padding:13px 18px;' +
-      'font:600 12px/1 ' + FONT + ';letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;' +
-      (dark ? 'background:' + INK + ';color:#ffffff;border:1px solid ' + INK + ';' : 'background:#ffffff;color:' + INK + ';border:1px solid ' + INK + ';') +
-      '">' + label + ' &rarr;</a>'
-    );
-  };
+  const p = 'margin:0 0 18px;font:400 16px/1.7 ' + FONT + ';color:' + TEXT + ';';
   const social = function (href, label) {
     return '<a href="' + href + '" style="color:' + MUTED + ';text-decoration:none;margin-right:18px;">' + label + '</a>';
   };
 
   const inner =
-    // Header: avatar + wordmark
-    '<tr><td style="padding:32px 36px 0;">' +
-    '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
-    '<td style="vertical-align:middle;"><img src="' + CONFIG.AVATAR_URL + '" width="56" height="56" alt="Bhavishya" style="display:block;border-radius:50%;"></td>' +
-    '<td style="vertical-align:middle;padding-left:14px;font:700 12px/1.3 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:' + INK + ';">Bhavishya Singla' +
-    '<div style="font:500 10px/1.6 ' + FONT + ';letter-spacing:0.2em;color:' + MUTED + ';">AI &middot; Technology &middot; Creativity</div></td>' +
-    '</tr></table></td></tr>' +
     // Headline
-    '<tr><td style="padding:36px 36px 8px;">' +
-    '<div style="display:inline-block;padding:3px 7px;margin-bottom:16px;background:' + NEON + ';font:700 10px/1.4 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:#fff;">You&rsquo;re in</div>' +
+    '<tr><td style="padding:32px 28px 8px;">' +
+    pill_('You&rsquo;re in') +
     '<h1 style="margin:0 0 24px;font:800 34px/1.05 ' + FONT + ';letter-spacing:-0.03em;color:' + INK + ';">Thank you so much.</h1>' +
     '<p style="' + p + '">Hi,</p>' +
     '<p style="' + p + '">Thank you for subscribing. It genuinely means a lot that you&rsquo;d let me into your inbox.</p>' +
@@ -415,17 +433,17 @@ function thankYouHtml_() {
     '<p style="' + p + '">If you ever want to stop hearing from me, <strong style="color:' + INK + ';">just reply to this email</strong> and I&rsquo;ll take you off the list. No hard feelings.</p>' +
     '</td></tr>' +
     // Buttons
-    '<tr><td style="padding:8px 36px 28px;">' +
-    button(CONFIG.SITE_URL + '/articles/', 'Read the articles', true) +
-    button(CONFIG.NEWSLETTER_URL, 'AI This Week', false) +
+    '<tr><td style="padding:8px 28px 24px;">' +
+    button_(CONFIG.SITE_URL + '/articles/', 'Read the articles') +
+    button_(CONFIG.NEWSLETTER_URL, 'AI This Week', true) +
     '</td></tr>' +
     // Sign-off
-    '<tr><td style="padding:0 36px 32px;">' +
-    '<p style="margin:0;font:400 16px/1.7 ' + FONT + ';color:#27272a;">Thanks again,</p>' +
+    '<tr><td style="padding:0 28px 32px;">' +
+    '<p style="margin:0;font:400 16px/1.7 ' + FONT + ';color:' + TEXT + ';">Thanks again,</p>' +
     '<p style="margin:4px 0 0;font:700 18px/1.4 ' + FONT + ';letter-spacing:-0.01em;color:' + INK + ';">Bhavishya Singla</p>' +
     '</td></tr>' +
     // Footer
-    '<tr><td style="padding:20px 36px;border-top:1px solid ' + LINE + ';font:600 11px/1.8 ' + FONT + ';letter-spacing:0.12em;text-transform:uppercase;">' +
+    '<tr><td style="padding:20px 28px;border-top:1px solid ' + LINE + ';font:500 14px/1.8 ' + FONT + ';">' +
     social(CONFIG.LINKEDIN_URL, 'LinkedIn') + social(CONFIG.X_URL, 'X') + social(CONFIG.YOUTUBE_URL, 'YouTube') +
     '</td></tr>';
 
@@ -433,24 +451,18 @@ function thankYouHtml_() {
 }
 
 function ownerHtml_(email, source, when, total, sheetUrl) {
-  const row = function (label, value) {
-    return (
-      '<tr><td style="padding:12px 0;border-bottom:1px solid ' + LINE + ';font:600 10px/1.4 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:' + MUTED + ';width:140px;">' + label + '</td>' +
-      '<td style="padding:12px 0;border-bottom:1px solid ' + LINE + ';font:500 15px/1.4 ' + FONT + ';color:' + INK + ';">' + value + '</td></tr>'
-    );
-  };
   const inner =
-    '<tr><td style="padding:32px 36px 8px;">' +
-    '<div style="display:inline-block;padding:3px 7px;margin-bottom:16px;background:' + NEON + ';font:700 10px/1.4 ' + FONT + ';letter-spacing:0.16em;text-transform:uppercase;color:#fff;">New subscriber</div>' +
-    '<h1 style="margin:0 0 8px;font:800 26px/1.15 ' + FONT + ';letter-spacing:-0.02em;color:' + INK + ';word-break:break-all;">' + escape_(email) + '</h1>' +
+    '<tr><td style="padding:32px 28px 8px;">' +
+    pill_('New subscriber') +
+    '<h1 style="margin:0 0 8px;font:800 21px/1.25 ' + FONT + ';letter-spacing:-0.02em;color:' + INK + ';word-break:break-all;">' + link_('mailto:' + escape_(email), escape_(email)) + '</h1>' +
     '<p style="margin:0 0 20px;font:400 14px/1.6 ' + FONT + ';color:' + MUTED + ';">confirmed their email and joined your list.</p>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    row('Signed up from', escape_(source)) +
-    row('When', escape_(when)) +
-    row('Total subscribers', String(total)) +
+    detailRow_('Signed up from', pageLink_(source)) +
+    detailRow_('When', escape_(when)) +
+    detailRow_('Total subscribers', String(total)) +
     '</table></td></tr>' +
-    '<tr><td style="padding:20px 36px 32px;">' +
-    '<a href="' + sheetUrl + '" style="display:inline-block;padding:13px 18px;background:' + INK + ';color:#fff;font:600 12px/1 ' + FONT + ';letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;">Open the sheet &rarr;</a>' +
+    '<tr><td style="padding:24px 28px 24px;">' +
+    button_(sheetUrl, 'Open the sheet') +
     '</td></tr>';
   return shell_(inner, email + ' subscribed from ' + source);
 }
@@ -463,13 +475,13 @@ function confirmPage_(token) {
     'Press the button to join the list.',
     '<form method="post" target="_top" action="' + CONFIG.EXEC_URL + '">' +
       '<input type="hidden" name="type" value="confirm"><input type="hidden" name="token" value="' + escape_(token) + '">' +
-      '<button style="padding:14px 20px;border:0;background:' + INK + ';color:#fff;font:600 16px/1 ' + FONT + ';cursor:pointer;">Yes, add me</button></form>'
+      '<button style="padding:17px 28px;border:0;border-radius:999px;background:' + INK + ';color:' + LIME + ';font:600 16px/1 ' + FONT + ';cursor:pointer;">Yes, add me</button></form>'
   );
 }
 
 function page_(title, text, extra) {
   return HtmlService.createHtmlOutput(
-    '<div style="max-width:440px;margin:12vh auto;padding:0 20px;font:400 17px/1.6 ' + FONT + ';color:' + INK + ';">' +
+    '<style>body{margin:0;background:' + BG + ';}</style><div style="max-width:440px;margin:12vh auto;padding:0 20px;font:400 17px/1.6 ' + FONT + ';color:' + INK + ';">' +
       '<h1 style="font:800 30px/1.15 ' + FONT + ';">' + escape_(title) + '</h1><p>' + escape_(text) + '</p>' + (extra || '') +
       '<p><a target="_top" style="color:' + INK + ';" href="' + CONFIG.SITE_URL + '/articles/">Back to bhavishyasingla.com</a></p></div>'
   )
