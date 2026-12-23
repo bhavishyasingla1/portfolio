@@ -20,7 +20,7 @@ const OUT = join(ROOT, 'public', 'og');
 const FONT_DIR = join(ROOT, 'scripts', 'og', 'fonts');
 // Fingerprints of the last render, so unchanged images are skipped (kept out of public/)
 const STAMPS = join(ROOT, 'scripts', 'og', '.cache');
-const VERSION = 'v13';
+const VERSION = 'v14';
 
 const fonts = [
   { name: 'Space Grotesk', data: readFileSync(join(FONT_DIR, 'SpaceGrotesk-Bold.ttf')), weight: 700, style: 'normal' },
