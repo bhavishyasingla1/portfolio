@@ -161,9 +161,9 @@ ${canonical ? `  <meta property="og:url" content="${canonical}" />\n` : ''}  <me
   <meta name="twitter:image" content="${image}" />
   <meta name="twitter:image:alt" content="${esc(imageAlt)}" />
 ${extra}
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="alternate" type="application/rss+xml" title="Bhavishya Singla — Articles" href="/feed.xml" />
   <meta name="theme-color" content="#fff9f1" />
@@ -807,7 +807,7 @@ function relatedArticles(a, all, n = 2) {
 }
 
 const AUTHOR_BOX = `      <aside class="author" aria-label="About the author" data-reveal>
-        <img class="author-photo" src="/bhavishya.webp" alt="Bhavishya Singla" width="96" height="96" loading="lazy" decoding="async" />
+        <img class="author-photo" src="/bhavishya.webp?v=2" alt="Bhavishya Singla" width="96" height="96" loading="lazy" decoding="async" />
         <div class="author-text">
           <p class="pp-label">Written by</p>
           <p class="author-name">Bhavishya Singla</p>
@@ -902,7 +902,7 @@ ${header('articles')}
           <h1 class="ar-title" id="ar-title" data-enter="2">${esc(a.title)}</h1>
           <p class="ar-lead" data-enter="3">${esc(a.description)}</p>
           <div class="ar-byline" data-enter="4">
-            <img src="/bhavishya.webp" alt="" width="40" height="40" decoding="async" />
+            <img src="/bhavishya.webp?v=2" alt="" width="40" height="40" decoding="async" />
             <p><a href="/about" rel="author">Bhavishya Singla</a><span><time datetime="${a.date}">${fmtDateLong(a.date)}</time> &middot; ${a.minutes} min read${a.updated !== a.date ? ` &middot; Updated <time datetime="${a.updated}">${fmtDateLong(a.updated)}</time>` : ''}</span></p>
             <div class="ar-share" aria-label="Share this article">
               <button type="button" class="share-btn" data-copy="${canonical}" data-copied="Copied">Copy link</button>

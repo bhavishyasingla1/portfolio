@@ -5,7 +5,8 @@
  *   - structured data that credits Bruno Simon as creator and Bhavishya as contributor
  *   - Google Analytics only (no session recording inside the 3D scenes), skipped for Global Privacy Control
  *   - preload hints for each world's heaviest files
- *   - the exit button in the site's blue accent
+ *   - the exit button in the site's colours
+ *   - the site's own icons (built copy only, so the worlds' bundlers never have to resolve them)
  * Safe to run again: every block it writes sits between markers and is replaced, not duplicated.
  * Run: node scripts/worlds/shell.js   (scripts/build-experiences.js runs it after each build)
  */
@@ -100,7 +101,13 @@ ${JSON.stringify(
 </script>`;
 }
 
-function patch(html, w, { id }) {
+// The worlds show the same icon as the rest of the site
+const ICONS = `<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">`;
+
+function patch(html, w, { id, built }) {
   let s = html;
   // 1. analytics: drop the old Google tag and Clarity snippets, add the single replacement
   s = s.replace(blockRe('world-analytics'), '');
@@ -126,6 +133,13 @@ function patch(html, w, { id }) {
 
   // 5. social image and description that match the worlds page
   s = s.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, `$1${SITE}/og/worlds.png$2`);
+
+  // 6. icons
+  if (built) {
+    s = s.replace(blockRe('world-icons'), '');
+    s = s.replace(/\s*<link rel="(?:shortcut icon|icon|apple-touch-icon|mask-icon)"[^>]*>/g, '');
+    s = s.replace(/<\/head>/i, `${block('world-icons', ICONS)}\n</head>`);
+  }
   return s;
 }
 
@@ -138,7 +152,7 @@ for (const w of WORLDS) {
       continue;
     }
     const before = readFileSync(path, 'utf8');
-    const after = patch(before, w, { id: w.id });
+    const after = patch(before, w, { id: w.id, built: rel === f.pub });
     if (after !== before) writeFileSync(path, after);
     console.log(`${after !== before ? '✓' : '·'} ${rel}`);
   }
