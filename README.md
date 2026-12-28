@@ -48,6 +48,15 @@ Open `http://localhost:5173`.
 
 More detail on adding articles, the sign-up form and share images is in [docs/maintaining.md](docs/maintaining.md).
 
+## Preview a change before publishing
+
+| What changed | What to run from the repository root | What to check |
+| --- | --- | --- |
+| An article or project | `npm run build`, then `npm run preview` | Open the page from the index, refresh its direct URL and check the share image. |
+| A 3D experience | `npm run build:all`, then `npm run preview` | Enter the world from the site and follow the route back. |
+
+The regular build regenerates pages and runs Vite. Only `build:all` rebuilds the experiences before that step. If an article edit disappears on the next build, make the change in [the Markdown source](content/articles/) and rebuild. See [the maintenance guide](docs/maintaining.md) for the publishing checklist.
+
 ## Built with
 
 Vite, plain JavaScript and CSS, Three.js for the 3D worlds, and Cloudflare Workers for hosting. A push to `main` goes live through GitHub Actions.
